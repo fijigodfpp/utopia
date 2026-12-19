@@ -1,0 +1,3 @@
+# Snapshot 2026-12-18_2110
+- first_causel_coherence_raw.txt | ok | sha256=339148463599912a3d5b3511c0184b684942e2b6da8c6d70e5ab97c89d155160
+- cosmic_crystal_v51.py | py_compile:OK | sha256=2e84974705a0655d6180273f41906ffd2ded41e6b15094329b863b5d91a0b863
