@@ -16,7 +16,6 @@
   <style>
     :root {
       --bg-desk: #e6e3da;
-      --bezel: #121513;
       --screen-bg: #fbfaf6;
       --ink: #121512;
       --accent: #1f7a4c;
@@ -53,20 +52,21 @@
       background: linear-gradient(165deg, #1d221f 0%, #0b0d0c 100%);
       border: 4px solid #050605;
       border-radius: 22px;
-      padding: 20px;
+      padding: 18px;
       box-shadow:
         0 0 0 3px #2b332e,
         0 20px 48px rgba(5, 6, 5, 0.35);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
       color: #eef2ed;
       font-size: 12px;
       letter-spacing: 0.08em;
@@ -77,7 +77,7 @@
     .uplink {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       font-size: 11px;
     }
 
@@ -89,28 +89,109 @@
       box-shadow: 0 0 8px var(--accent);
     }
 
-    .dot.busy {
-      background: var(--amber);
-      box-shadow: 0 0 8px var(--amber);
+    .dot.busy { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .dot.err { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+
+    .routing-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .dot.err {
-      background: var(--crimson);
-      box-shadow: 0 0 8px var(--crimson);
+    .drop-slot {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px dashed #5d6b62;
+      background: #0d110f;
+      color: #eef2ed;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
-    .install-btn {
-      display: none;
+    .drop-slot.drag-target {
+      border-style: solid;
+      border-color: #ff9a3c;
+      background: #24140c;
+      box-shadow: 0 0 14px rgba(217, 93, 26, 0.55);
+    }
+
+    .drop-slot strong {
+      color: #ffae66;
+    }
+
+    .roster {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .roster::-webkit-scrollbar { display: none; }
+
+    .char-chip {
+      flex: 0 0 auto;
       font-family: inherit;
       font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 4px;
-      border: 2px solid var(--amber);
-      background: #0d0f0e;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1.5px solid #354039;
+      background: #0d100e;
+      color: #c7d1ca;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .char-chip:active { cursor: grabbing; }
+
+    .char-chip[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: #14281e;
+      color: #ffffff;
+    }
+
+    .doc-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #3a453e;
+      background: #111613;
       color: #eef2ed;
+      font-size: 11px;
+    }
+
+    .doc-bar.visible { display: flex; }
+    .doc-bar.uploaded { border-color: var(--accent); }
+    .doc-bar.uploading { border-color: var(--amber); }
+    .doc-bar.error { border-color: var(--crimson); }
+
+    .doc-meta {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .doc-clear {
+      font-family: inherit;
+      font-size: 11px;
+      background: transparent;
+      color: #eef2ed;
+      border: 1px solid #4d5a52;
+      border-radius: 5px;
+      padding: 2px 7px;
       cursor: pointer;
     }
 
@@ -123,50 +204,104 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .screen.file-dragover {
+      border-color: var(--amber);
+      box-shadow: inset 0 0 0 3px rgba(217, 93, 26, 0.45);
     }
 
     .log {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       -webkit-overflow-scrolling: touch;
     }
 
-    .line {
-      font-size: 14px;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .line.tx {
-      color: var(--ink);
+    .msg {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
       border-left: 3px solid var(--accent);
       padding-left: 10px;
     }
 
-    .line.rx {
-      color: var(--ink);
-      border-left: 3px solid var(--amber);
-      padding-left: 10px;
+    .msg.rx { border-left-color: var(--amber); }
+    .msg.err { border-left-color: var(--crimson); }
+
+    .speaker {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #4b554e;
     }
 
-    .line.err {
-      color: var(--crimson);
-      border-left: 3px solid var(--crimson);
-      padding-left: 10px;
+    .msg.rx .speaker { color: #a8430d; }
+    .msg.err .speaker { color: var(--crimson); }
+
+    .line {
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--ink);
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 0;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--amber);
+      animation: pulseDot 1.1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-4px); opacity: 1; }
     }
 
     .composer {
       display: flex;
-      gap: 10px;
-      padding: 12px;
+      align-items: stretch;
+      gap: 8px;
+      padding: 10px;
       border-top: 3px solid #070807;
       background: #f4f1e8;
+    }
+
+    .clip-btn {
+      flex: 0 0 auto;
+      min-width: 44px;
+      min-height: 48px;
+      padding: 0 12px;
+      border: 2px solid #070807;
+      border-radius: 8px;
+      background: #e9e4d8;
+      color: #121512;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .clip-btn.has-file {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(31, 122, 76, 0.45);
     }
 
     textarea {
@@ -174,10 +309,10 @@
       min-width: 0;
       resize: none;
       height: 48px;
-      max-height: 130px;
+      max-height: 120px;
       font-family: inherit;
-      font-size: 14px;
-      line-height: 1.4;
+      font-size: 16px;
+      line-height: 1.35;
       padding: 11px 12px;
       border: 2px solid #070807;
       border-radius: 8px;
@@ -186,9 +321,7 @@
       outline: none;
     }
 
-    textarea:focus {
-      border-color: var(--accent);
-    }
+    textarea:focus { border-color: var(--accent); }
 
     button.send {
       font-family: inherit;
@@ -196,7 +329,7 @@
       font-weight: 600;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      padding: 0 20px;
+      padding: 0 18px;
       min-height: 48px;
       border: 2px solid #ff9a3c;
       border-radius: 8px;
@@ -212,23 +345,11 @@
         0 0 24px rgba(184, 41, 47, 0.32);
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
 
-    button.send:hover:not(:disabled) {
-      filter: brightness(1.08);
-      box-shadow:
-        inset 0 1px 2px rgba(255, 255, 255, 0.7),
-        inset 0 -3px 6px rgba(65, 5, 5, 0.6),
-        0 0 18px rgba(235, 110, 32, 0.78),
-        0 0 32px rgba(196, 44, 46, 0.48);
-    }
-
-    button.send:active:not(:disabled) {
-      transform: translateY(1px);
-      box-shadow:
-        inset 0 2px 8px rgba(45, 5, 5, 0.8),
-        0 0 10px rgba(217, 93, 26, 0.5);
+    button.send:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     @media (max-width: 640px) {
@@ -249,43 +370,14 @@
         gap: 8px;
       }
 
-      .log {
-        padding: 12px;
-        font-size: 13px;
-      }
-
-      .composer {
-        flex-direction: column;
-        padding: 10px;
-        gap: 8px;
-      }
-
-      button.send {
-        height: 44px;
-        width: 100%;
-      }
+      .top-bar { font-size: 11px; }
+      .log { padding: 12px; gap: 10px; }
+      .composer { padding: 8px; gap: 6px; }
+      .clip-btn, textarea, button.send { min-height: 44px; }
+      textarea { height: 44px; padding: 10px; }
+      button.send { padding: 0 14px; font-size: 11px; }
     }
-      .clip-btn {
-      flex: 0 0 auto;
-      min-width: 44px;
-      min-height: 48px;
-      padding: 0 12px;
-      border: 2px solid #070807;
-      border-radius: 8px;
-      background: #e9e4d8;
-      color: #121512;
-      font-size: 18px;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .clip-btn.has-file {
-      border-color: #d95d1a;
-      box-shadow: 0 0 10px rgba(217, 93, 26, 0.45);
-    }
-</style>
+  </style>
 </head>
 <body>
   <div class="shell">
@@ -294,11 +386,30 @@
       <div class="uplink">
         <span id="dot" class="dot"></span>
         <span id="uplinkLabel">UPLINK SIGNALING</span>
-        <button id="installBtn" class="install-btn" type="button">+ Install</button>
       </div>
     </div>
 
-    <main class="screen">
+    <div class="routing-strip">
+      <div id="dropSlot" class="drop-slot" aria-live="polite">
+        <span>DROP TARGET:</span>
+        <strong id="activeTargetLabel">BECK</strong>
+      </div>
+      <div id="roster" class="roster" aria-label="Drag or tap a character">
+        <button class="char-chip" type="button" draggable="true" data-id="beck_1" data-label="BECK" aria-pressed="true">BECK</button>
+        <button class="char-chip" type="button" draggable="true" data-id="kuwbiyahu" data-label="KUWBIYAHU" aria-pressed="false">KUWBIYAHU</button>
+        <button class="char-chip" type="button" draggable="true" data-id="rowan" data-label="ROWAN" aria-pressed="false">ROWAN</button>
+        <button class="char-chip" type="button" draggable="true" data-id="ye" data-label="YE" aria-pressed="false">YE</button>
+        <button class="char-chip" type="button" draggable="true" data-id="nesta" data-label="NESTA" aria-pressed="false">NESTA</button>
+        <button class="char-chip" type="button" draggable="true" data-id="terence" data-label="TERENCE" aria-pressed="false">TERENCE</button>
+      </div>
+    </div>
+
+    <div id="docBar" class="doc-bar" aria-live="polite">
+      <span id="docMeta" class="doc-meta"></span>
+      <button id="docClearBtn" class="doc-clear" type="button">×</button>
+    </div>
+
+    <main id="screen" class="screen">
       <div id="log" class="log" aria-live="polite"></div>
       <form id="form" class="composer">
         <input id="pdfInput" type="file" accept="application/pdf" hidden />
@@ -316,19 +427,155 @@
     const sendBtn = document.getElementById("sendBtn");
     const dotEl = document.getElementById("dot");
     const labelEl = document.getElementById("uplinkLabel");
+    const dropSlotEl = document.getElementById("dropSlot");
+    const activeTargetEl = document.getElementById("activeTargetLabel");
+    const chips = [...document.querySelectorAll(".char-chip")];
+    const screenEl = document.getElementById("screen");
+    const pdfInputEl = document.getElementById("pdfInput");
+    const clipBtnEl = document.getElementById("clipBtn");
+    const docBarEl = document.getElementById("docBar");
+    const docMetaEl = document.getElementById("docMeta");
+    const docClearBtnEl = document.getElementById("docClearBtn");
+
+    let selectedNpc = { id: "beck_1", label: "BECK" };
+    let attachedDoc = null; // { name, doc_id }
+
+    function selectNpc(id, label) {
+      selectedNpc = { id, label };
+      activeTargetEl.textContent = label;
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.id === id)));
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => selectNpc(chip.dataset.id, chip.dataset.label));
+      chip.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/x-npc-id", chip.dataset.id);
+        e.dataTransfer.setData("text/x-npc-label", chip.dataset.label);
+        e.dataTransfer.effectAllowed = "move";
+      });
+    });
+
+    dropSlotEl.addEventListener("dragover", (e) => {
+      if ([...e.dataTransfer.types].includes("text/x-npc-id")) {
+        e.preventDefault();
+        dropSlotEl.classList.add("drag-target");
+      }
+    });
+    dropSlotEl.addEventListener("dragleave", () => dropSlotEl.classList.remove("drag-target"));
+    dropSlotEl.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropSlotEl.classList.remove("drag-target");
+      const id = e.dataTransfer.getData("text/x-npc-id");
+      const label = e.dataTransfer.getData("text/x-npc-label");
+      if (id && label) selectNpc(id, label);
+    });
+
+    function setDocStatus(state, text) {
+      docBarEl.className = "doc-bar visible " + state;
+      docMetaEl.textContent = text;
+    }
+
+    function clearDoc() {
+      attachedDoc = null;
+      docBarEl.className = "doc-bar";
+      docMetaEl.textContent = "";
+      clipBtnEl.classList.remove("has-file");
+    }
+
+    docClearBtnEl.addEventListener("click", clearDoc);
+
+    async function uploadPdf(file) {
+      if (!file || (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
+        setDocStatus("error", "ERROR · Only PDF files supported");
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("file", file);
+      setSignal("busy", "UPLOADING PDF");
+      setDocStatus("uploading", `UPLOADING · ${file.name}`);
+
+      try {
+        const res = await fetch("/upload-pdf", { method: "POST", body: fd });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        attachedDoc = { name: file.name, doc_id: data.doc_id || null };
+        clipBtnEl.classList.add("has-file");
+        setDocStatus("uploaded", `ATTACHED & UPLOADED · ${file.name}${data.doc_id ? ` (${data.doc_id})` : ""}`);
+        setSignal("", "UPLINK SIGNALING");
+      } catch (err) {
+        attachedDoc = null;
+        clipBtnEl.classList.remove("has-file");
+        setDocStatus("error", `UPLOAD FAILED · ${file.name} (${err.message || err})`);
+        setSignal("err", "UPLINK SIGNALING");
+      }
+    }
+
+    clipBtnEl.addEventListener("click", () => pdfInputEl.click());
+    pdfInputEl.addEventListener("change", () => {
+      if (pdfInputEl.files?.[0]) uploadPdf(pdfInputEl.files[0]);
+      pdfInputEl.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach((evt) => {
+      screenEl.addEventListener(evt, (e) => {
+        if ([...e.dataTransfer.types].includes("Files")) {
+          e.preventDefault();
+          screenEl.classList.add("file-dragover");
+        }
+      });
+    });
+    ["dragleave", "drop"].forEach((evt) => {
+      screenEl.addEventListener(evt, (e) => {
+        e.preventDefault();
+        screenEl.classList.remove("file-dragover");
+      });
+    });
+    screenEl.addEventListener("drop", (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) uploadPdf(file);
+    });
 
     function setSignal(state, text) {
       dotEl.className = "dot" + (state ? " " + state : "");
       labelEl.textContent = text;
     }
 
-    function appendLine(kind, text) {
-      const div = document.createElement("div");
-      div.className = "line " + kind;
-      div.textContent = text;
-      logEl.appendChild(div);
+    function appendMsg(kind, speaker, text) {
+      const wrap = document.createElement("div");
+      wrap.className = "msg " + kind;
+
+      const tag = document.createElement("div");
+      tag.className = "speaker";
+      tag.textContent = speaker;
+
+      const line = document.createElement("div");
+      line.className = "line";
+      line.textContent = text;
+
+      wrap.append(tag, line);
+      logEl.appendChild(wrap);
       logEl.scrollTop = logEl.scrollHeight;
-      return div;
+      return wrap;
+    }
+
+    function appendTyping(speaker) {
+      const wrap = document.createElement("div");
+      wrap.className = "msg rx";
+
+      const tag = document.createElement("div");
+      tag.className = "speaker";
+      tag.textContent = speaker;
+
+      const dots = document.createElement("div");
+      dots.className = "typing-dots";
+      dots.setAttribute("aria-label", speaker + " is typing");
+      dots.innerHTML = "<span></span><span></span><span></span>";
+
+      wrap.append(tag, dots);
+      logEl.appendChild(wrap);
+      logEl.scrollTop = logEl.scrollHeight;
+      return wrap;
     }
 
     msgEl.addEventListener("keydown", (e) => {
@@ -343,89 +590,42 @@
       const message = msgEl.value.trim();
       if (!message) return;
 
+      const target = { ...selectedNpc };
+      const docId = attachedDoc?.doc_id || null;
       msgEl.value = "";
-      appendLine("tx", message);
+      appendMsg("tx", "YOU -> " + target.label, message);
       sendBtn.disabled = true;
       setSignal("busy", "UPLINK SIGNALING");
 
+      const typingEl = appendTyping(target.label);
+
       try {
+        const payload = { message, npc_id: target.id };
+        if (docId) payload.doc_id = docId;
+
         const res = await fetch("/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message, npc_id: "default" })
+          body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        appendLine("rx", data.reply ?? JSON.stringify(data));
+
+        const who = (data.speaker || data.npc_name || data.npc_id || target.label)
+          .toString()
+          .toUpperCase();
+        typingEl.remove();
+        appendMsg("rx", who, data.reply ?? JSON.stringify(data));
         setSignal("", "UPLINK SIGNALING");
       } catch (err) {
-        appendLine("err", String(err.message || err));
+        typingEl.remove();
+        appendMsg("err", "SIGNAL ERROR", String(err.message || err));
         setSignal("err", "UPLINK SIGNALING");
       } finally {
         sendBtn.disabled = false;
         msgEl.focus();
       }
     });
-
-    let deferredPrompt = null;
-    const installBtn = document.getElementById("installBtn");
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.style.display = "inline-block";
-    });
-    installBtn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBtn.style.display = "none";
-    });
-    window.addEventListener("appinstalled", () => {
-      installBtn.style.display = "none";
-      deferredPrompt = null;
-    });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/static/sw.js").catch(() => {});
-      });
-    }
-  
-    const pdfInputEl = document.getElementById("pdfInput");
-    const clipBtnEl = document.getElementById("clipBtn");
-    let attachedDocId = null;
-
-    if (clipBtnEl && pdfInputEl) {
-      clipBtnEl.addEventListener("click", () => pdfInputEl.click());
-      pdfInputEl.addEventListener("change", async () => {
-        const file = pdfInputEl.files?.[0];
-        pdfInputEl.value = "";
-        if (!file) return;
-
-        const fd = new FormData();
-        fd.append("file", file);
-        if (typeof setSignal === "function") setSignal("busy", "UPLOADING PDF");
-
-        try {
-          const res = await fetch("/upload-pdf", { method: "POST", body: fd });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          attachedDocId = data.doc_id || null;
-          clipBtnEl.classList.add("has-file");
-          clipBtnEl.title = "Attached: " + file.name;
-          if (typeof appendMsg === "function") {
-            appendMsg("rx", "DOC", "Attached " + file.name);
-          }
-          if (typeof setSignal === "function") setSignal("", "UPLINK SIGNALING");
-        } catch (err) {
-          if (typeof appendMsg === "function") {
-            appendMsg("err", "DOC ERROR", String(err.message || err));
-          }
-          if (typeof setSignal === "function") setSignal("err", "UPLINK SIGNALING");
-        }
-      });
-    }
-</script>
+  </script>
 </body>
 </html>
