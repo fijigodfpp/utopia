@@ -265,7 +265,27 @@
         width: 100%;
       }
     }
-  </style>
+      .clip-btn {
+      flex: 0 0 auto;
+      min-width: 44px;
+      min-height: 48px;
+      padding: 0 12px;
+      border: 2px solid #070807;
+      border-radius: 8px;
+      background: #e9e4d8;
+      color: #121512;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .clip-btn.has-file {
+      border-color: #d95d1a;
+      box-shadow: 0 0 10px rgba(217, 93, 26, 0.45);
+    }
+</style>
 </head>
 <body>
   <div class="shell">
@@ -281,6 +301,8 @@
     <main class="screen">
       <div id="log" class="log" aria-live="polite"></div>
       <form id="form" class="composer">
+        <input id="pdfInput" type="file" accept="application/pdf" hidden />
+        <button id="clipBtn" class="clip-btn" type="button" title="Attach PDF" aria-label="Attach PDF">📎</button>
         <textarea id="msg" placeholder="Transmit message..." autocomplete="off"></textarea>
         <button id="sendBtn" class="send" type="submit">TRANSMITE</button>
       </form>
@@ -369,6 +391,41 @@
         navigator.serviceWorker.register("/static/sw.js").catch(() => {});
       });
     }
-  </script>
+  
+    const pdfInputEl = document.getElementById("pdfInput");
+    const clipBtnEl = document.getElementById("clipBtn");
+    let attachedDocId = null;
+
+    if (clipBtnEl && pdfInputEl) {
+      clipBtnEl.addEventListener("click", () => pdfInputEl.click());
+      pdfInputEl.addEventListener("change", async () => {
+        const file = pdfInputEl.files?.[0];
+        pdfInputEl.value = "";
+        if (!file) return;
+
+        const fd = new FormData();
+        fd.append("file", file);
+        if (typeof setSignal === "function") setSignal("busy", "UPLOADING PDF");
+
+        try {
+          const res = await fetch("/upload-pdf", { method: "POST", body: fd });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          attachedDocId = data.doc_id || null;
+          clipBtnEl.classList.add("has-file");
+          clipBtnEl.title = "Attached: " + file.name;
+          if (typeof appendMsg === "function") {
+            appendMsg("rx", "DOC", "Attached " + file.name);
+          }
+          if (typeof setSignal === "function") setSignal("", "UPLINK SIGNALING");
+        } catch (err) {
+          if (typeof appendMsg === "function") {
+            appendMsg("err", "DOC ERROR", String(err.message || err));
+          }
+          if (typeof setSignal === "function") setSignal("err", "UPLINK SIGNALING");
+        }
+      });
+    }
+</script>
 </body>
 </html>
