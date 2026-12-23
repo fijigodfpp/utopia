@@ -1,7 +1,7 @@
 ﻿import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, FileResponse
 from pydantic import BaseModel
 from google import genai
 from google.genai import types
@@ -338,9 +338,9 @@ def run_custom_logic(
     return reply
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/", response_class=FileResponse)
 def chat_page():
-    return HTML_PAGE
+    return FileResponse("static/index.html")
 
 
 @app.post("/chat")

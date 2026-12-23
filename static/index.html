@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPP-UTOPIA // TERMINAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-desk: #e9e6de;
+      --bezel: #d8d3c6;
+      --bezel-border: #bdb6a4;
+      --screen-bg: #faf9f5;
+      --panel-bg: #f1efe8;
+      --ink: #1e221d;
+      --muted: #656b62;
+      --line: #d4d0c5;
+      --accent: #2c6e49;
+      --accent-soft: #e6f0ea;
+      --warn: #b4651d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.6), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(190,185,170,0.45), transparent 50%),
+        var(--bg-desk);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Minimalist Fallout-style Terminal Chassis */
+    .terminal-shell {
+      width: 100%;
+      max-width: 1120px;
+      height: calc(100vh - 40px);
+      max-height: 820px;
+      background: var(--bezel);
+      border: 2px solid var(--bezel-border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow:
+        0 18px 40px rgba(30, 34, 29, 0.14),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -3px 0 rgba(130, 124, 108, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chassis-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #4f544b;
+      text-transform: uppercase;
+    }
+
+    .status-leds {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 2px rgba(44, 110, 73, 0.18);
+    }
+
+    .led.busy {
+      background: var(--warn);
+      box-shadow: 0 0 0 2px rgba(180, 101, 29, 0.22);
+      animation: pulse 1s infinite ease-in-out;
+    }
+
+    .vents {
+      display: flex;
+      gap: 4px;
+    }
+
+    .vents span {
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+      background: #b5ae9c;
+    }
+
+    /* Inner CRT-inspired Light Screen */
+    .screen {
+      flex: 1;
+      min-height: 0;
+      background: var(--screen-bg);
+      border: 2px solid #b5afa0;
+      border-radius: 10px;
+      box-shadow: inset 0 2px 10px rgba(30, 34, 29, 0.06);
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Very subtle horizontal scanlines for light mode */
+    .screen::after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(30, 34, 29, 0.015) 0px,
+        rgba(30, 34, 29, 0.015) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    /* Left NPC Status Panel */
+    .status-panel {
+      background: var(--panel-bg);
+      border-right: 1px solid var(--line);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 12px;
+      overflow-y: auto;
+    }
+
+    .panel-header {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .stat-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(44, 110, 73, 0.25);
+      width: fit-content;
+    }
+
+    .meter {
+      height: 6px;
+      background: #dedad0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 50%;
+      transition: width 0.35s ease;
+    }
+
+    .persona-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .persona-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink);
+    }
+
+    .npc-select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 8px;
+      background: var(--screen-bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .npc-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Right Chat Pane */
+    .chat-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .chat-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      background: rgba(241, 239, 232, 0.45);
+    }
+
+    .chat-title {
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .chat-sub {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent-soft);
+      border: 1px solid rgba(44, 110, 73, 0.25);
+    }
+
+    .msg.npc {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+
+    .msg.system {
+      align-self: center;
+      max-width: 95%;
+      background: transparent;
+      border: 1px dashed var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 6px 12px;
+    }
+
+    /* Combined Loading & Typing Indicator */
+    .typing-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--accent);
+      padding: 4px 2px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--accent);
+      vertical-align: middle;
+      animation: blink 0.85s steps(1) infinite;
+    }
+
+    .dots span {
+      animation: pulse 1.2s infinite ease-in-out;
+      opacity: 0.25;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+
+    /* Input Bar */
+    .composer {
+      display: flex;
+      gap: 10px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--panel-bg);
+    }
+
+    .prompt-prefix {
+      display: flex;
+      align-items: center;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 14px;
+      padding-left: 2px;
+    }
+
+    .composer input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--screen-bg);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .composer input:focus {
+      border-color: var(--accent);
+    }
+
+    .composer button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .composer button:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .composer button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 8px; }
+      .terminal-shell { height: calc(100vh - 16px); padding: 10px; border-radius: 12px; }
+      .screen { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      .status-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px;
+        max-height: 150px;
+      }
+      .panel-header { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal-shell">
+    <div class="chassis-bar">
+      <div class="status-leds">
+        <span class="led" id="statusLed"></span>
+        <span id="linkLabel">UPLINK // ONLINE</span>
+      </div>
+      <div>FPP-UTOPIA TERMINAL MK. IV</div>
+      <div class="vents" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="screen">
+      <!-- Left NPC Status Box -->
+      <aside class="status-panel">
+        <div class="panel-header">NPC Status</div>
+
+        <div class="stat-block">
+          <label class="stat-label" for="npcSelect">Active Unit</label>
+          <select id="npcSelect" class="npc-select"></select>
+        </div>
+
+        <div class="stat-block">
+          <span class="stat-label">Location</span>
+          <span class="stat-value" id="statLocation">—</span>
+        </div>
+
+        <div class="stat-block">
+          <span class="stat-label">Alert Level</span>
+          <span class="badge" id="statAlert">—</span>
+        </div>
+
+        <div class="stat-block">
+          <span class="stat-label">Trust</span>
+          <span class="stat-value" id="statTrust">—</span>
+          <div class="meter"><div class="meter-fill" id="trustFill"></div></div>
+        </div>
+
+        <div class="stat-block">
+          <span class="stat-label">Persona Blend</span>
+          <div class="persona-list" id="personaList"></div>
+        </div>
+      </aside>
+
+      <!-- Right Chat Terminal -->
+      <main class="chat-pane">
+        <header class="chat-header">
+          <div>
+            <div class="chat-title" id="chatTitle">COMMS CHANNEL</div>
+            <div class="chat-sub" id="chatSub">Direct relay established</div>
+          </div>
+          <div class="chat-sub" id="modeTag">READY</div>
+        </header>
+
+        <section class="messages" id="messages">
+          <div class="msg system">TERMINAL READY — TYPE A MESSAGE TO OPEN COMMS</div>
+        </section>
+
+        <form class="composer" id="chatForm">
+          <span class="prompt-prefix">&gt;</span>
+          <input
+            id="msgInput"
+            type="text"
+            placeholder="Transmit message..."
+            autocomplete="off"
+            autofocus
+          />
+          <button type="submit" id="sendBtn">Send</button>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const messagesEl = document.getElementById("messages");
+    const formEl = document.getElementById("chatForm");
+    const inputEl = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const statusLed = document.getElementById("statusLed");
+    const linkLabel = document.getElementById("linkLabel");
+    const modeTag = document.getElementById("modeTag");
+    const npcSelect = document.getElementById("npcSelect");
+
+    let worldData = null;
+    let activeNpcId = "beck_1";
+
+    function setBusy(isBusy, label = "TRANSMITTING") {
+      statusLed.classList.toggle("busy", isBusy);
+      linkLabel.textContent = isBusy ? `UPLINK // ${label}` : "UPLINK // ONLINE";
+      modeTag.textContent = isBusy ? label : "READY";
+      inputEl.disabled = isBusy;
+      sendBtn.disabled = isBusy;
+    }
+
+    function scrollToBottom() {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function appendMessage(role, label, text) {
+      const wrap = document.createElement("div");
+      wrap.className = `msg ${role}`;
+      if (label) {
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.textContent = label;
+        wrap.appendChild(meta);
+      }
+      const body = document.createElement("div");
+      body.textContent = text;
+      wrap.appendChild(body);
+      messagesEl.appendChild(wrap);
+      scrollToBottom();
+      return body;
+    }
+
+    function createTypingIndicator(npcName) {
+      const wrap = document.createElement("div");
+      wrap.className = "msg npc";
+      wrap.id = "typingIndicator";
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = npcName;
+
+      const row = document.createElement("div");
+      row.className = "typing-row";
+      row.innerHTML = `<span>SIGNAL INCOMING</span><span class="dots"><span>.</span><span>.</span><span>.</span></span><span class="cursor"></span>`;
+
+      wrap.appendChild(meta);
+      wrap.appendChild(row);
+      messagesEl.appendChild(wrap);
+      scrollToBottom();
+      return wrap;
+    }
+
+    function typeText(targetEl, fullText) {
+      return new Promise((resolve) => {
+        let i = 0;
+        const speed = fullText.length > 180 ? 10 : 16;
+        const cursor = document.createElement("span");
+        cursor.className = "cursor";
+        targetEl.textContent = "";
+        targetEl.appendChild(cursor);
+
+        const timer = setInterval(() => {
+          i += 1;
+          targetEl.textContent = fullText.slice(0, i);
+          targetEl.appendChild(cursor);
+          scrollToBottom();
+          if (i >= fullText.length) {
+            clearInterval(timer);
+            cursor.remove();
+            resolve();
+          }
+        }, speed);
+      });
+    }
+
+    function renderStatus() {
+      if (!worldData) return;
+      const world = worldData.world || {};
+      const npcs = world.npcs || {};
+      const npc = npcs[activeNpcId] || Object.values(npcs)[0];
+      if (!npc) return;
+
+      document.getElementById("statLocation").textContent = world.location || "Unknown";
+      document.getElementById("statAlert").textContent = `LVL ${world.alert_level ?? "?"} / 5`;
+
+      const trust = Number(npc.trust ?? 0);
+      document.getElementById("statTrust").textContent = `${trust}`;
+      const pct = Math.max(0, Math.min(100, trust));
+      document.getElementById("trustFill").style.width = `${pct}%`;
+
+      document.getElementById("chatTitle").textContent = npc.name || activeNpcId;
+      document.getElementById("chatSub").textContent = `${world.location || "Sector"} • Trust ${trust}`;
+
+      const listEl = document.getElementById("personaList");
+      listEl.innerHTML = "";
+      const weights = npc.persona_weights || {};
+      const total = Object.values(weights).reduce((a, b) => a + Number(b || 0), 0) || 1;
+      Object.entries(weights).forEach(([k, v]) => {
+        const row = document.createElement("div");
+        row.className = "persona-row";
+        const p = Math.round((Number(v) / total) * 100);
+        row.innerHTML = `<span>${k}</span><span>${p}%</span>`;
+        listEl.appendChild(row);
+      });
+    }
+
+    async function loadWorld() {
+      try {
+        const res = await fetch("/world");
+        if (!res.ok) return;
+        worldData = await res.json();
+        const world = worldData.world || {};
+        const npcs = world.npcs || {};
+        npcSelect.innerHTML = "";
+        const ids = Object.keys(npcs);
+        if (ids.length && !npcs[activeNpcId]) {
+          activeNpcId = world.active_npc && npcs[world.active_npc] ? world.active_npc : ids[0];
+        }
+        ids.forEach((id) => {
+          const opt = document.createElement("option");
+          opt.value = id;
+          opt.textContent = npcs[id].name || id;
+          if (id === activeNpcId) opt.selected = true;
+          npcSelect.appendChild(opt);
+        });
+        renderStatus();
+      } catch (_) {}
+    }
+
+    npcSelect.addEventListener("change", (e) => {
+      activeNpcId = e.target.value;
+      renderStatus();
+    });
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      inputEl.value = "";
+      appendMessage("user", "YOU", text);
+      setBusy(true, "DECODING");
+
+      const npcName =
+        (worldData && worldData.world && worldData.world.npcs && worldData.world.npcs[activeNpcId]?.name) ||
+        activeNpcId;
+      const indicator = createTypingIndicator(npcName);
+
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, npc_id: activeNpcId }),
+        });
+        const data = await res.json();
+        indicator.remove();
+
+        const bodyEl = appendMessage("npc", npcName, "");
+        await typeText(bodyEl, data.reply || "[NO SIGNAL]");
+        loadWorld();
+      } catch (err) {
+        indicator.remove();
+        appendMessage("system", "", "SIGNAL LOST — FAILED TO REACH SERVER");
+      } finally {
+        setBusy(false);
+        inputEl.focus();
+      }
+    });
+
+    loadWorld();
+  </script>
+</body>
+</html>
