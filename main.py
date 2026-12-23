@@ -327,7 +327,15 @@ def run_custom_logic(
     npc["memories"].append(cleaned)
     npc["memories"] = npc["memories"][-6:]
     stance = evaluate_stance(npc["trust"], WORLD_STATE["alert_level"])
-    return format_fallback_line(npc, stance, WORLD_STATE["location"], cleaned, weights_pct)
+    reply, _mode = generate_npc_reply(
+        npc=npc,
+        stance=stance,
+        location=WORLD_STATE["location"],
+        alert_level=WORLD_STATE["alert_level"],
+        persona_alignment_pct=weights_pct,
+        action_text=cleaned,
+    )
+    return reply
 
 
 @app.get("/", response_class=HTMLResponse)
