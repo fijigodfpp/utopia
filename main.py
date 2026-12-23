@@ -291,16 +291,18 @@ def generate_npc_reply(
             api_key=api_key,
             http_options=types.HttpOptions(timeout=45000),
         ) as client:
-            interaction = client.interactions.create(
+            response = client.models.generate_content(
                 model=GEMINI_MODEL_ID,
-                system_instruction=system_prompt,
-                input=user_prompt,
+                contents=user_prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                ),
             )
-            text = (getattr(interaction, "output_text", None) or "").strip()
+            text = (response.text or "").strip()
             if text:
                 return text, "gemini"
     except Exception as exc:
-        print(f"[generate_npc_reply fallback] {type(exc).__name__}: {exc}")
+        print(f"[generate_npc_reply fallback] {type(exc).__name__}: {exc}", flush=True)
 
     return fallback, "rule_fallback"
 
