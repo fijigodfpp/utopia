@@ -263,7 +263,9 @@ def generate_npc_reply(
     fallback = format_fallback_line(npc, stance, location, action_text, persona_alignment_pct)
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("LLM_API_KEY")
     if not api_key:
+        print("[generate_npc_reply fallback] api_key is EMPTY in Render env", flush=True)
         return fallback, "rule_fallback"
+    print(f"[generate_npc_reply] api_key present (len={len(api_key)}, prefix={api_key[:3]}), model={GEMINI_MODEL_ID}", flush=True)
 
     dominant_pid = max(persona_alignment_pct, key=persona_alignment_pct.get)
     persona = PERSONA_PROFILES.get(dominant_pid, {})
