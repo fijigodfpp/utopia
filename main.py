@@ -15,7 +15,7 @@ from pypdf import PdfReader
 
 load_dotenv()
 
-GEMINI_MODEL_ID = os.getenv("GEMINI_MODEL_ID", "gemini-4-hydrogen")
+GEMINI_MODEL_ID = os.getenv("GEMINI_MODEL_ID", "gemini-3.8-flash")
 
 SYSTEM_VOICE = (
     "You are Kuwbiyahu: a 7-FACET unified terminal intelligence merging Ye, Nesta, Kuwbiyahu, Beck, Terence, Rowan, and Don into one coherent voice. "
@@ -160,7 +160,7 @@ def generate_reply(prompt_text: str) -> tuple[str, str]:
     try:
         with genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(timeout=45000),
+            http_options=types.HttpOptions(timeout=65000),
         ) as client:
             response = client.models.generate_content(
                 model=GEMINI_MODEL_ID,
