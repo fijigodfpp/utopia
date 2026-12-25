@@ -45,13 +45,13 @@ HTML_PAGE = """
     <title>Future Past Present Utopia</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
-        body { font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
-        #log { border: 1px solid #ccc; padding: 12px; height: 320px; overflow-y: auto; margin-bottom: 12px; }
-        #msg { width: 76%; padding: 8px; }
-        button { padding: 8px 10px; }
+        html, body { background: #000000; color: #e6edf3; font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+        #log { background: #000000; border: 1px solid #30363d; padding: 12px; height: 320px; overflow-y: auto; margin-bottom: 12px; }
+        #msg { width: 76%; padding: 8px; background: #0b0d10; color: #e6edf3; border: 1px solid #30363d; }
+        button { padding: 8px 10px; background: #161b22; color: #e6edf3; border: 1px solid #30363d; cursor: pointer; }
     </style>
 </head>
-<body>
+<body style="background:#000000;color:#e6edf3;">
     <h2>Future Past Present Utopia</h2>
     <div id="log"></div>
     <div style="margin-bottom: 10px;">

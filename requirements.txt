@@ -1,3 +1,7 @@
-﻿fastapi
+fastapi
 uvicorn[standard]
 google-genai
+python-dotenv
+pydantic
+pypdf
+python-multipart
