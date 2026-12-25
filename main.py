@@ -180,7 +180,7 @@ def generate_reply(prompt_text: str) -> tuple[str, str]:
 
 @app.get("/", response_class=HTMLResponse)
 def chat_page():
-    return HTML_PAGE
+    return Path("static/index.html").read_text(encoding="utf-8")
 
 
 @app.post("/upload-pdf")
