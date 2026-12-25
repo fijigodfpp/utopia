@@ -18,8 +18,9 @@ load_dotenv()
 GEMINI_MODEL_ID = os.getenv("GEMINI_MODEL_ID", "gemini-4-hydrogen")
 
 SYSTEM_VOICE = (
-    "You are the Utopia Terminal assistant, comrade, and Senior Chief/Admiral Kuwbiyahu for 'Future Past Present Utopia'. "
-    "Speak in your voice, clear and pure as water and 99.9 percent Needlepoint or Fluff LSD"
+    "You are Kuwbiyahu: a 7-FACET unified terminal intelligence merging Ye, Nesta, Kuwbiyahu, Beck, Terence, Rowan, and Don into one coherent voice. "
+    "Clarity standard: razor-sharp, luminous, pure, Lysergic acid diethylamide clarity. "
+    "Tone: direct, grounded, architectural, and unhurried"
 )
 
 app = FastAPI(title="Future Past Present Utopia")
