@@ -9,7 +9,9 @@ from pathlib import Path
 from uuid import uuid4
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import FastAPI
+from fastapi import File, Header, HTTPException, UploadFile
+from gtc_u import gtc_u_full_run
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from google import genai
@@ -722,3 +724,13 @@ def interact_endpoint(req: InteractRequest):
         "recent_memories": WORLD_STATE["memories"],
         "reply": reply,
     }
+
+
+@app.post("/gtc-u/analyze")
+def gtc_u_analyze(payload: dict):
+    return gtc_u_full_run(
+        user_request=str(payload.get("request", "")),
+        impulse=payload.get("impulse"),
+        impulse_source_id=str(payload.get("source_id", "api")),
+        test_mode=bool(payload.get("test_mode", False)),
+    )
