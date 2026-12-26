@@ -151,7 +151,7 @@ def load_doc_text(doc_id: str | None) -> str | None:
     return None
 
 
-def generate_reply(prompt_text: str) -> tuple[str, str]:
+def generate_reply(prompt_text: str, memories: list[str] | None = None) -> tuple[str, str]:
     fallback = f"[Utopia Terminal @ {WORLD_STATE['location']}] {prompt_text}"
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("LLM_API_KEY")
     if not api_key:
@@ -162,9 +162,18 @@ def generate_reply(prompt_text: str) -> tuple[str, str]:
             api_key=api_key,
             http_options=types.HttpOptions(timeout=65000),
         ) as client:
+            mem_lines = "\n".join(f"- {m}" for m in (memories or [])[-6:])
+            enriched_prompt = (
+                f"[World State]\n"
+                f"Location: {WORLD_STATE.get('location', 'unknown')} | "
+                f"Era: {WORLD_STATE.get('era', 'unknown')} | "
+                f"Alert Level: {WORLD_STATE.get('alert_level', 0)}\n"
+                f"[Stored Memories]\n{mem_lines if mem_lines else '- (none)'}\n\n"
+                f"[Current Input]\n{prompt_text}"
+            )
             response = client.models.generate_content(
                 model=GEMINI_MODEL_ID,
-                contents=prompt_text,
+                contents=enriched_prompt,
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_VOICE,
                 ),
@@ -244,7 +253,7 @@ def chat_endpoint(req: ChatRequest):
         else f"[Attached PDF/Note context]\n{doc_text}\n\n[User message]\n{req.message}"
     )
     WORLD_STATE["memories"] = (WORLD_STATE["memories"] + [req.message.strip()])[-6:]
-    reply, _ = generate_reply(prompt)
+    reply, _ = generate_reply(prompt, WORLD_STATE.get("memories", []))
     return {"reply": reply}
 
 
@@ -271,7 +280,7 @@ def interact_endpoint(req: InteractRequest):
         if not doc_text
         else f"[Attached PDF/Note context]\n{doc_text}\n\n[Action]\n{action_text}"
     )
-    reply, mode = generate_reply(prompt)
+    reply, mode = generate_reply(prompt, WORLD_STATE.get("memories", []))
     WORLD_STATE["memories"] = (WORLD_STATE["memories"] + [action_text])[-6:]
 
     return {
