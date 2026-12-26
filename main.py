@@ -41,6 +41,24 @@ SYSTEM_VOICE = (
 
 app = FastAPI(title="Kuwbiyahu — Future Past Present Utopia")
 
+BASE_DIR = Path(__file__).resolve().parent
+KNOWLEDGE_SOURCES = {
+    "crystal_v51": BASE_DIR / "knowledge" / "cosmic_crystal_v51.py",
+    "crystal_v52": BASE_DIR / "knowledge" / "cosmic_crystal_v52_raw.txt",
+    "causal_coherence": BASE_DIR / "knowledge" / "first_causel_coherence_raw.txt",
+}
+
+
+def load_source(source_key: str | None, max_chars: int = 24000) -> str:
+    if not source_key:
+        return ""
+    path = KNOWLEDGE_SOURCES.get(source_key)
+    if not path or not path.exists():
+        return ""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return text[:max_chars]
+
+
 DOC_STORE: dict[str, str] = {}
 DATA_DIR = Path(
     os.getenv("DATA_DIR", "/var/data/docs" if Path("/var/data").exists() else "data/docs")
@@ -429,6 +447,7 @@ WORLD_STATE = {
 class ChatRequest(BaseModel):
     message: str
     doc_id: str | None = None
+    source: str | None = None
 
 
 class SaveDocRequest(BaseModel):
@@ -658,11 +677,14 @@ def run_code(
 @app.post("/chat")
 def chat_endpoint(req: ChatRequest):
     doc_text = load_doc_text(req.doc_id)
-    prompt = (
-        req.message
-        if not doc_text
-        else f"[Attached PDF/Note context]\n{doc_text}\n\n[User message]\n{req.message}"
-    )
+    source_text = load_source(req.source)
+    sections = []
+    if doc_text:
+        sections.append(f"[Attached PDF/Note context]\n{doc_text}")
+    if source_text:
+        sections.append(f"[Knowledge source: {req.source}]\n{source_text}")
+    sections.append(f"[User message]\n{req.message}")
+    prompt = "\n\n".join(sections) if len(sections) > 1 else req.message
     save_memory(req.message)
     WORLD_STATE["memories"] = (WORLD_STATE["memories"] + [req.message.strip()])[-6:]
     reply, _ = generate_reply(prompt)
