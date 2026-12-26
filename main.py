@@ -106,7 +106,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-HTML_PAGE = """<!DOCTYPE html>
+HTML_PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -463,11 +463,13 @@ def load_doc_text(doc_id: str | None) -> str | None:
     return None
 
 
-def _is_transient_gemini_error(exc: Exception) -> bool:
+def _is_retryable_gemini_error(exc: Exception) -> bool:
     msg = str(exc)
+    if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+        return False
     return any(
         token in msg
-        for token in ("504", "DEADLINE_EXCEEDED", "503", "429", "UNAVAILABLE", "timed out", "Timeout")
+        for token in ("504", "DEADLINE_EXCEEDED", "503", "UNAVAILABLE", "timed out", "Timeout")
     )
 
 
@@ -483,8 +485,11 @@ def generate_reply(prompt_text: str) -> tuple[str, str]:
         effective_system = f"{SYSTEM_VOICE}\n\nStored memory:\n" + "\n".join(memory_lines)
 
     models_to_try = [GEMINI_MODEL_ID]
-    if GEMINI_FALLBACK_MODEL and GEMINI_FALLBACK_MODEL not in models_to_try:
-        models_to_try.append(GEMINI_FALLBACK_MODEL)
+    if GEMINI_FALLBACK_MODEL:
+        for raw_model in GEMINI_FALLBACK_MODEL.split(","):
+            fallback_model = raw_model.strip()
+            if fallback_model and fallback_model not in models_to_try:
+                models_to_try.append(fallback_model)
 
     last_err: Exception | None = None
 
@@ -517,7 +522,7 @@ def generate_reply(prompt_text: str) -> tuple[str, str]:
                     f"{type(exc).__name__}: {exc}",
                     flush=True,
                 )
-                if not _is_transient_gemini_error(exc) or attempt == 2:
+                if not _is_retryable_gemini_error(exc) or attempt == 2:
                     break
                 sleep_s = (0.6 * (2 ** attempt)) + random.uniform(0, 0.25)
                 time.sleep(sleep_s)
