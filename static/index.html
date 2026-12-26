@@ -74,34 +74,6 @@
       cursor: pointer;
     }
   </style>
-
-<style id="transmit-ui-style">
-#send-btn, .btn-transmit {
-  position: relative;
-  overflow: hidden;
-  padding: 0.78rem 1.55rem;
-  border-radius: 4px !important;
-  border: 1px solid rgba(110, 231, 183, 0.65) !important;
-  cursor: pointer;
-  user-select: none;
-  flex-shrink: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #ecfdf5 !important;
-  background: linear-gradient(180deg, #16a34a 0%, #065f46 100%) !important;
-  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 0 14px rgba(34, 197, 94, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-  text-shadow: 0 0 8px rgba(110, 231, 183, 0.5) !important;
-}
-#send-btn:hover, .btn-transmit:hover {
-  background: linear-gradient(180deg, #22c55e 0%, #047857 100%) !important;
-}
-.transmit-status { color: #6ee7b7; }
-.transmit-status.is-error { color: #fca5a5; }
-</style>
-
 </head>
 <body>
   <header>
@@ -113,10 +85,8 @@
   </main>
   <form id="chat-form">
     <input id="prompt" autocomplete="off" placeholder="Type command or prompt..." />
-    <button id="send-btn" class="btn-transmit" type="submit">TRANSMIT</button>
+    <button type="submit">Send</button>
   </form>
-<div id="transmit-status" class="transmit-status" role="status" aria-live="polite">LINK READY · LOCAL STATE PERSISTENT</div>
-
   <script>
     const form = document.getElementById("chat-form");
     const input = document.getElementById("prompt");
@@ -153,22 +123,5 @@
       }
     });
   </script>
-
-<script id="transmit-ui-hook">
-window.setTransmitState = function(state, message) {
-  const btn = document.getElementById("send-btn");
-  const status = document.getElementById("transmit-status");
-  if (!btn) return;
-  const busy = state === "sending";
-  btn.disabled = busy;
-  btn.classList.toggle("is-transmitting", busy);
-  btn.textContent = busy ? "TRANSMITTING..." : "TRANSMIT";
-  if (status && message) {
-    status.textContent = message;
-    status.classList.toggle("is-error", state === "error");
-  }
-};
-</script>
-
 </body>
 </html>
